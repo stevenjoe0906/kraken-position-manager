@@ -5,11 +5,11 @@
       ? Number(s.replaceAll(',', '')) : NaN;
   };
   const quantitySelector = '[data-testid="quantity-input"]';
-  let panel, form, unit, locationKey, mode, risk, note, outputs, fee, stop;
+  let panel, form, unit, locationKey, risk, note, outputs, fee, stop;
   const reduceSelector = 'input[type="checkbox"][aria-label="Reduce only"]';
   const isReduceOnly = () => Boolean(form?.querySelector(reduceSelector)?.checked);
   let mask;
-  let previousFill = null, generation = 0, busy = false, navigated = false;
+  let previousFill = null, generation = 0, busy = false;
   function element(tag, parent, text) {
     const el = document.createElement(tag);
     if (text) el.textContent = text;
@@ -31,7 +31,6 @@
         state.value = value;
         for (const option of group.children) option.setAttribute('aria-pressed',String(option === button));
         generation++;
-        if (state === mode) stop = null;
         render();
       };
     }
@@ -46,8 +45,8 @@
     mask.setAttribute('role','status');
     mask.style.cssText = 'position:absolute;inset:0;z-index:1;align-items:center;justify-content:center;text-align:center;padding:16px;background:rgba(255,255,255,.95);color:#181c24;font-weight:600;display:none';
     risk = select('Risk Per Trade', ['0.25%','0.5%','1%','2%'], '0.5%');
-    mode = select('Stop Loss from Clipboard', ['Off','Auto','Long','Short'], navigated ? 'Off' : 'Auto');
     note = element('small', panel);
+    note.style.display = 'none';
     element('h3',panel,'Order Details');
     outputs = {};
     function field(parent, name, tag = 'output') {
@@ -124,7 +123,6 @@
   function sync() {
     const d = readForm();
     if (locationKey !== location.href || form !== d.f || unit !== d.asset || panel && !panel.isConnected) {
-      if (locationKey && locationKey !== location.href || unit && unit !== d.asset) navigated = true;
       generation++; stop = null; previousFill = null;
       panel?.remove(); panel = null;
       locationKey = location.href; form = d.f; unit = d.asset;
@@ -150,16 +148,16 @@
     previousFill = null;
     Object.values(outputs).forEach(el => el.textContent = '—');
     note.textContent = message;
+    note.style.display = message ? 'block' : 'none';
   }
   function render() {
     const d = sync();
     if (!panel || updateMask()) return;
     fee.textContent = 'Kraken estimate · '+nativeFee(form);
-    if (mode.value === 'Off') return clear(d,'Clipboard monitoring is off.');
     if (!(d.entry > 0) || d.trigger.getAttribute('aria-invalid') === 'true') return clear(d,'Enter a valid trigger price.');
-    if (!(stop > 0) || Math.abs(stop-d.entry)/d.entry > 0.050000000001) return clear(d,'Copy a protective stop within 5% of the trigger.');
+    if (!(stop > 0) || Math.abs(stop-d.entry)/d.entry > 0.050000000001) return clear(d,'');
     const side = stop < d.entry ? 'Long' : 'Short';
-    if (stop === d.entry || side !== d.side || !['Auto',side].includes(mode.value)) return clear(d,'Check the protective stop and selected side.');
+    if (stop === d.entry || side !== d.side) return clear(d,'Check the protective stop and selected side.');
     const step = num(d.qty.step), min = num(d.qty.min), distance = Math.abs(stop-d.entry);
     if (![step,min,d.margin,d.lev].every(n => Number.isFinite(n) && n > 0)) return clear(d,'Check available margin, leverage and quantity limits.');
     const budget = d.margin * parseFloat(risk.value)/100;
@@ -172,11 +170,11 @@
     if (d.qty.value !== value && num(d.qty.value) !== Number(value)) write(d.qty,value);
     previousFill = d.qty.value;
     displayDetails(d,value,distance,required,stop);
-    note.textContent = side+' · '+value+' '+unit+' · Protective stop used for sizing only.';
+    note.style.display = 'none';
   }
   async function poll() {
     render();
-    if (busy || !panel || isReduceOnly() || mode.value === 'Off' || !document.hasFocus() || document.hidden) return;
+    if (busy || !panel || isReduceOnly() || !document.hasFocus() || document.hidden) return;
     const d = readForm(), token = generation;
     if (!(d.entry > 0) || d.trigger.getAttribute('aria-invalid') === 'true') return;
     busy = true;
