@@ -5,7 +5,7 @@
       ? Number(s.replaceAll(',', '')) : NaN;
   };
   const quantitySelector = '[data-testid="quantity-input"]';
-  let panel, form, unit, locationKey, mode, risk, note, outputs, stop;
+  let panel, form, unit, locationKey, mode, risk, note, outputs, fee, stop;
   let previousFill = null, generation = 0, busy = false, navigated = false;
   function element(tag, parent, text) {
     const el = document.createElement(tag);
@@ -49,6 +49,21 @@
       element('span',card,title);
       return element('output',card,'—');
     });
+    const feeCard = element('div', cards);
+    feeCard.style.gridColumn = '1 / -1';
+    element('span', feeCard, 'Estimated Fee');
+    fee = element('output', feeCard, '—');
+  }
+  function nativeFee(form) {
+    for (const label of form.querySelectorAll('span, div, dt, th, label')) {
+      if (label.children.length || !/^Est\.? trading fee$/i.test(label.textContent.trim())) continue;
+      for (let row = label.parentElement; row && row !== form; row = row.parentElement) {
+        const value = row.textContent.trim().slice(label.textContent.trim().length).trim();
+        if (/^[\d,.]+\s*[A-Z][A-Z0-9]{1,9}$/.test(value)) return value;
+        if (value) break;
+      }
+    }
+    return '—';
   }
   function write(input, value) {
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,value);
@@ -95,6 +110,7 @@
   function render() {
     const d = sync();
     if (!panel) return;
+    fee.textContent = nativeFee(form);
     if (mode.value === 'Off') return clear(d,'Clipboard monitoring is off.');
     if (!(d.entry > 0) || d.trigger.getAttribute('aria-invalid') === 'true') return clear(d,'Enter a valid trigger price.');
     if (!(stop > 0) || Math.abs(stop-d.entry)/d.entry > 0.050000000001) return clear(d,'Copy a protective stop within 5% of the trigger.');
