@@ -14,26 +14,41 @@
     return el;
   }
   function select(title, values, initial) {
-    const label = element('label', panel, title);
-    const menu = element('select', label);
-    for (const value of values) element('option', menu, value);
-    menu.value = initial;
-    menu.onchange = () => { generation++; render(); };
-    return menu;
+    element('h3', panel, title);
+    const group = element('div', panel);
+    group.className = 'kpm-segments';
+    group.setAttribute('role','group');
+    group.setAttribute('aria-label',title);
+    const state = {value: initial};
+    for (const value of values) {
+      const button = element('button', group, value);
+      button.type = 'button';
+      button.setAttribute('aria-pressed',String(value === initial));
+      button.onclick = () => {
+        state.value = value;
+        for (const option of group.children) option.setAttribute('aria-pressed',String(option === button));
+        generation++;
+        if (state === mode) stop = null;
+        render();
+      };
+    }
+    return state;
   }
   function mount(container) {
     panel = element('section', container);
     panel.className = 'kpm';
-    element('strong', panel, 'Position manager');
-    risk = select('Risk per trade', ['0.25%','0.5%','1%','2%'], '0.5%');
-    mode = select('Clipboard stop', ['Auto','Long','Short','Off'], navigated ? 'Off' : 'Auto');
-    mode.onchange = () => { generation++; stop = null; render(); };
-    outputs = ['Protective stop','Stop distance','Risk at stop','Required margin'].map(title => {
-      const row = element('div', panel, title);
-      row.className = 'kpm-row';
-      return element('output', row, '—');
-    });
+    panel.setAttribute('aria-label','Position manager');
+    risk = select('Risk Per Trade', ['0.25%','0.5%','1%','2%'], '0.5%');
+    mode = select('Stop Loss from Clipboard', ['Off','Auto','Long','Short'], navigated ? 'Off' : 'Auto');
     note = element('small', panel);
+    element('h3',panel,'Order Details');
+    const cards = element('div',panel);
+    cards.className = 'kpm-cards';
+    outputs = ['Protective stop','Stop distance','Risk at stop','Required margin'].map(title => {
+      const card = element('div', cards);
+      element('span',card,title);
+      return element('output',card,'—');
+    });
   }
   function write(input, value) {
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,value);

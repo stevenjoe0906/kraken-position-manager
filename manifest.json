@@ -2,11 +2,26 @@
   "manifest_version": 2,
   "name": "Kraken Position Manager",
   "description": "Size Kraken Pro stop entries using available margin and a copied protective stop.",
-  "version": "0.1.0",
-  "permissions": ["clipboardRead"],
-  "content_scripts": [{
-    "matches": ["https://pro.kraken.com/*"],
-    "js": ["panel.js"],
-    "css": ["panel.css"]
-  }]
+  "version": "0.2.0",
+  "permissions": [
+    "clipboardRead"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://pro.kraken.com/*"
+      ],
+      "js": [
+        "panel.js"
+      ],
+      "css": [
+        "panel.css"
+      ]
+    }
+  ],
+  "icons": {
+    "32": "icon-32.png",
+    "48": "icon-48.png",
+    "96": "icon-96.png"
+  }
 }

@@ -1,6 +1,20 @@
-.kpm { color:inherit; font:inherit; margin:4px 0 12px; border:1px solid color-mix(in srgb,currentColor 16%,transparent); border-radius:4px; padding:12px; display:grid; gap:8px }
-.kpm strong {font-weight:600}
-.kpm select { font:inherit; color:inherit; background-color:var(--background-color-ds-container,Canvas); padding:3px; border-radius:4px }
-.kpm label,.kpm .kpm-row {display:flex; align-items:center; justify-content:space-between; gap:4px}
-.kpm output {font-variant-numeric:tabular-nums}
-.kpm small {line-height:1.35;opacity:.8}
+.kpm {
+  color-scheme: light;
+  background: #fff;
+  color: #181c24;
+  border: 1px solid #d5d9df;
+  border-radius: 4px;
+  padding: 14px;
+  margin: 4px 0 12px;
+  font: 14px/1.4 system-ui, sans-serif;
+}
+.kpm h3 { margin: 16px 0 7px; color: #181c24; font: bold 14px/1.4 system-ui,sans-serif; }
+.kpm h3:first-child { margin-top: 0; }
+.kpm-segments { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); padding: 3px; background: #eff0f2; }
+.kpm-segments button { appearance: none; padding: 6px 0; border: 0; background: transparent; color: #242831; font: inherit; cursor: pointer; }
+.kpm-segments button[aria-pressed="true"] { background: white; font-weight: 700; box-shadow: 0 1px 4px #0002; }
+.kpm-segments button:focus-visible { outline: 2px solid #5434b7; outline-offset: -2px; }
+.kpm small { display: block; margin-top: 7px; color: #424957; font-size: 13px; }
+.kpm-cards { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
+.kpm-cards > div { background: #f7f8fb; border: 1px solid #d5d9df; padding: 8px; color: #414958; font-size: 13px; }
+.kpm-cards output { display: block; margin-top: 4px; color: #18202b; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
