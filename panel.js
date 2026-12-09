@@ -6,6 +6,9 @@
   };
   const quantitySelector = '[data-testid="quantity-input"]';
   let panel, form, unit, locationKey, mode, risk, note, outputs, fee, stop;
+  const reduceSelector = 'input[type="checkbox"][aria-label="Reduce only"]';
+  const isReduceOnly = () => Boolean(form?.querySelector(reduceSelector)?.checked);
+  let mask;
   let previousFill = null, generation = 0, busy = false, navigated = false;
   function element(tag, parent, text) {
     const el = document.createElement(tag);
@@ -38,6 +41,10 @@
     panel = element('section', container);
     panel.className = 'kpm';
     panel.setAttribute('aria-label','Position manager');
+    panel.style.position = 'relative';
+    mask = element('div',panel,'Reduce-only order. Position sizing is paused.');
+    mask.setAttribute('role','status');
+    mask.style.cssText = 'position:absolute;inset:0;z-index:1;align-items:center;justify-content:center;text-align:center;padding:16px;background:rgba(255,255,255,.95);color:#181c24;font-weight:600;display:none';
     risk = select('Risk Per Trade', ['0.25%','0.5%','1%','2%'], '0.5%');
     mode = select('Stop Loss from Clipboard', ['Off','Auto','Long','Short'], navigated ? 'Off' : 'Auto');
     note = element('small', panel);
@@ -125,6 +132,19 @@
     if (!panel && d.container) mount(d.container);
     return d;
   }
+  function updateMask() {
+    const paused = isReduceOnly();
+    if (paused !== (mask.style.display === 'flex')) {
+      generation++;
+      mask.style.display = paused ? 'flex' : 'none';
+      for (const child of panel.children) {
+        if (child !== mask) child.inert = paused;
+      }
+      previousFill = null;
+      stop = null;
+    }
+    return paused;
+  }
   function clear(d,message) {
     if (previousFill && d.qty.value === previousFill) write(d.qty,'');
     previousFill = null;
@@ -133,7 +153,7 @@
   }
   function render() {
     const d = sync();
-    if (!panel) return;
+    if (!panel || updateMask()) return;
     fee.textContent = 'Kraken estimate · '+nativeFee(form);
     if (mode.value === 'Off') return clear(d,'Clipboard monitoring is off.');
     if (!(d.entry > 0) || d.trigger.getAttribute('aria-invalid') === 'true') return clear(d,'Enter a valid trigger price.');
@@ -156,22 +176,25 @@
   }
   async function poll() {
     render();
-    if (busy || !panel || mode.value === 'Off' || !document.hasFocus() || document.hidden) return;
+    if (busy || !panel || isReduceOnly() || mode.value === 'Off' || !document.hasFocus() || document.hidden) return;
     const d = readForm(), token = generation;
     if (!(d.entry > 0) || d.trigger.getAttribute('aria-invalid') === 'true') return;
     busy = true;
     try {
       const price = num(await navigator.clipboard.readText());
       const current = sync();
-      if (token !== generation || current.entry !== d.entry || !document.hasFocus()) return;
+      if (isReduceOnly() || token !== generation || current.entry !== d.entry || !document.hasFocus()) return;
       if (price > 0 && Math.abs(price-d.entry)/d.entry <= 0.050000000001) {
         stop = price;
         render();
       }
     } catch {
-      if (panel && token === generation) {stop = null; clear(d,'Clipboard unavailable. Check Firefox permissions.');}
+      if (panel && !isReduceOnly() && token === generation) {stop = null; clear(d,'Clipboard unavailable. Check Firefox permissions.');}
     } finally {busy = false;}
   }
+  document.addEventListener('change', event => {
+    if (event.target.matches?.(reduceSelector)) render();
+  }, true);
   document.addEventListener('input',event => {
     if (event.isTrusted && event.target.matches('input[name="price"]')) render();
   });
