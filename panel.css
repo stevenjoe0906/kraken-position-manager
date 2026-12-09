@@ -1,0 +1,6 @@
+.kpm { color:inherit; font:inherit; margin:4px 0 12px; border:1px solid color-mix(in srgb,currentColor 16%,transparent); border-radius:4px; padding:12px; display:grid; gap:8px }
+.kpm strong {font-weight:600}
+.kpm select { font:inherit; color:inherit; background-color:var(--background-color-ds-container,Canvas); padding:3px; border-radius:4px }
+.kpm label,.kpm .kpm-row {display:flex; align-items:center; justify-content:space-between; gap:4px}
+.kpm output {font-variant-numeric:tabular-nums}
+.kpm small {line-height:1.35;opacity:.8}
