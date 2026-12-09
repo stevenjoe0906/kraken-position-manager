@@ -62,11 +62,7 @@
     feeCard.style.gridColumn = '1 / -1';
     element('span',feeCard,'Estimated Fee · USD (M / T)');
     field(feeCard,'fees').style.color = '#be123c';
-    element('small',feeCard,'Entry estimates · Maker 0.02% / Taker 0.05% assumed');
     fee = element('small',feeCard,'Kraken estimate · —');
-    const footer = element('div',panel,'Position Value ');
-    field(footer,'notional');
-    element('small',panel,'Margin % and real leverage use available USD margin.');
   }
   function displayDetails(d, quantity, distance, required, stopPrice) {
     const size = Number(quantity);
@@ -79,7 +75,6 @@
       margin: usd(required)+' USD',
       usage: (100*required/d.margin).toFixed(2)+'% · '+(notional/d.margin).toFixed(2)+'x',
       fees: '−'+usd(notional*0.0002)+' / −'+usd(notional*0.0005),
-      notional: usd(notional)+' USD'
     };
     for (const [key,value] of Object.entries(details)) outputs[key].textContent = value;
   }
