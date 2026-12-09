@@ -42,17 +42,46 @@
     mode = select('Stop Loss from Clipboard', ['Off','Auto','Long','Short'], navigated ? 'Off' : 'Auto');
     note = element('small', panel);
     element('h3',panel,'Order Details');
+    outputs = {};
+    function field(parent, name, tag = 'output') {
+      outputs[name] = element(tag, parent, '—');
+      return outputs[name];
+    }
+    const position = element('div',panel,'Position ');
+    field(position,'quantity');
     const cards = element('div',panel);
     cards.className = 'kpm-cards';
-    outputs = ['Protective stop','Stop distance','Risk at stop','Required margin'].map(title => {
-      const card = element('div', cards);
+    for (const [title, key, detail] of [['Stop Loss','loss','distance'],['Margin Required','margin','usage']]) {
+      const card = element('div',cards);
       element('span',card,title);
-      return element('output',card,'—');
-    });
-    const feeCard = element('div', cards);
+      const value = field(card,key);
+      if (key === 'loss') value.style.color = '#be123c';
+      field(card,detail,'small');
+    }
+    const feeCard = element('div',cards);
     feeCard.style.gridColumn = '1 / -1';
-    element('span', feeCard, 'Estimated Fee');
-    fee = element('output', feeCard, '—');
+    element('span',feeCard,'Estimated Fee · USD (M / T)');
+    field(feeCard,'fees').style.color = '#be123c';
+    element('small',feeCard,'Entry estimates · Maker 0.02% / Taker 0.05% assumed');
+    fee = element('small',feeCard,'Kraken estimate · —');
+    const footer = element('div',panel,'Position Value ');
+    field(footer,'notional');
+    element('small',panel,'Margin % and real leverage use available USD margin.');
+  }
+  function displayDetails(d, quantity, distance, required, stopPrice) {
+    const size = Number(quantity);
+    const notional = size * d.entry;
+    const usd = n => n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+    const details = {
+      quantity: quantity+' '+d.asset,
+      loss: '−'+usd(size*distance)+' USD',
+      distance: (100*distance/d.entry).toFixed(2)+'% · '+Number(distance.toPrecision(10))+' USD · Stop '+stopPrice,
+      margin: usd(required)+' USD',
+      usage: (100*required/d.margin).toFixed(2)+'% · '+(notional/d.margin).toFixed(2)+'x',
+      fees: '−'+usd(notional*0.0002)+' / −'+usd(notional*0.0005),
+      notional: usd(notional)+' USD'
+    };
+    for (const [key,value] of Object.entries(details)) outputs[key].textContent = value;
   }
   function nativeFee(form) {
     for (const label of form.querySelectorAll('span, div, dt, th, label')) {
@@ -104,13 +133,13 @@
   function clear(d,message) {
     if (previousFill && d.qty.value === previousFill) write(d.qty,'');
     previousFill = null;
-    outputs.forEach(el => el.textContent = '—');
+    Object.values(outputs).forEach(el => el.textContent = '—');
     note.textContent = message;
   }
   function render() {
     const d = sync();
     if (!panel) return;
-    fee.textContent = nativeFee(form);
+    fee.textContent = 'Kraken estimate · '+nativeFee(form);
     if (mode.value === 'Off') return clear(d,'Clipboard monitoring is off.');
     if (!(d.entry > 0) || d.trigger.getAttribute('aria-invalid') === 'true') return clear(d,'Enter a valid trigger price.');
     if (!(stop > 0) || Math.abs(stop-d.entry)/d.entry > 0.050000000001) return clear(d,'Copy a protective stop within 5% of the trigger.');
@@ -127,7 +156,7 @@
     if (required > d.margin) return clear(d,'Required margin exceeds available margin.');
     if (d.qty.value !== value && num(d.qty.value) !== Number(value)) write(d.qty,value);
     previousFill = d.qty.value;
-    [String(stop),distance.toLocaleString('en-US',{maximumFractionDigits:10}), (Number(value)*distance).toFixed(2)+' USD',required.toFixed(2)+' USD'].forEach((v,i)=>outputs[i].textContent=v);
+    displayDetails(d,value,distance,required,stop);
     note.textContent = side+' · '+value+' '+unit+' · Protective stop used for sizing only.';
   }
   async function poll() {
