@@ -15,6 +15,6 @@
 .kpm-segments button[aria-pressed="true"] { background: white; font-weight: 700; box-shadow: 0 1px 4px #0002; }
 .kpm-segments button:focus-visible { outline: 2px solid #5434b7; outline-offset: -2px; }
 .kpm small { display: block; margin-top: 7px; color: #424957; font-size: 13px; }
-.kpm-cards { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
+.kpm-cards { margin-top: 5px; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
 .kpm-cards > div { background: #f7f8fb; border: 1px solid #d5d9df; padding: 8px; color: #414958; font-size: 13px; }
 .kpm-cards output { display: block; margin-top: 4px; color: #18202b; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
