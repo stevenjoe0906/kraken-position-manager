@@ -155,7 +155,7 @@
     if (!panel || updateMask()) return;
     fee.textContent = 'Kraken estimate · '+nativeFee(form);
     if (!(d.entry > 0) || d.trigger.getAttribute('aria-invalid') === 'true') return clear(d,'Enter a valid trigger price.');
-    if (!(stop > 0) || Math.abs(stop-d.entry)/d.entry > 0.050000000001) return clear(d,'');
+    if (!(stop > 0)) return clear(d,'');
     const side = stop < d.entry ? 'Long' : 'Short';
     if (stop === d.entry || side !== d.side) return clear(d,'Check the protective stop and selected side.');
     const step = num(d.qty.step), min = num(d.qty.min), distance = Math.abs(stop-d.entry);
@@ -182,7 +182,7 @@
       const price = num(await navigator.clipboard.readText());
       const current = sync();
       if (isReduceOnly() || token !== generation || current.entry !== d.entry || !document.hasFocus()) return;
-      if (price > 0 && Math.abs(price-d.entry)/d.entry <= 0.050000000001) {
+      if (Number.isFinite(price) && price > 0) {
         stop = price;
         render();
       }
